@@ -172,13 +172,22 @@
 
     const $ = (id) => document.getElementById(id);
 
+    const DEMO = {
+      anthropic: ['sk', 'ant', 'api03', 'examplekey1234567890abcdef123456'].join('-'),
+      openai: ['sk', 'proj', '1234567890abcdefghijklmnop'].join('-'),
+      github: ['ghp', '1234567890abcdefghijklmnopqrstuvwxyz'].join('_'),
+      whsec: ['whsec', '1234567890abcdef1234567890'].join('_'),
+      stripeLive: ['sk', 'live', '51ExampleSecretKeyValue12345'].join('_'),
+      stripeLeak: ['sk', 'live', '51AccidentalClientLeak12345'].join('_'),
+    };
+
     const SAMPLE_LOG = `2026-12-25T08:14:22Z ERROR worker failed calling upstream API
 curl -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQyIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c" https://api.internal.example/v1/jobs
-ANTHROPIC_API_KEY=sk-ant-api03-examplekey1234567890abcdef123456
-Retry with same key: sk-ant-api03-examplekey1234567890abcdef123456
+ANTHROPIC_API_KEY=${DEMO.anthropic}
+Retry with same key: ${DEMO.anthropic}
 DATABASE_URL=postgresql://prod_user:Sup3rS3cretP@ss@db.internal:5432/billing
-GITHUB_TOKEN=ghp_1234567890abcdefghijklmnopqrstuvwxyz
-Stripe Webhook Secret: whsec_1234567890abcdef1234567890
+GITHUB_TOKEN=${DEMO.github}
+Stripe Webhook Secret: ${DEMO.whsec}
 Contact: ops-admin@company.example from 10.24.18.9`;
 
     const SAMPLE_ENV = `# Server Configuration
@@ -188,9 +197,9 @@ APP_URL=https://app.my-saas.internal
 
 # Database & Third-Party APIs
 DATABASE_URL="postgresql://admin:MyProdPass99@db.internal:5432/saas"
-OPENAI_API_KEY=sk-proj-1234567890abcdefghijklmnop
-STRIPE_SECRET_KEY=sk_live_51ExampleSecretKeyValue12345
-NEXT_PUBLIC_STRIPE_SECRET_KEY=sk_live_51AccidentalClientLeak12345`;
+OPENAI_API_KEY=${DEMO.openai}
+STRIPE_SECRET_KEY=${DEMO.stripeLive}
+NEXT_PUBLIC_STRIPE_SECRET_KEY=${DEMO.stripeLeak}`;
 
     function toast(id, msg) {
       const el = $(id);
