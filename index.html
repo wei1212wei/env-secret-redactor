@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Browser-Local Log &amp; Prompt Secret Redactor + .env.example Generator</title>
+  <meta name="description" content="Scrub API keys (OpenAI, Anthropic, Gemini, GitHub, AWS, Stripe), JWTs, Bearer tokens, PEM keys & DB URLs locally before pasting into ChatGPT/Claude — or convert .env into a safe .env.example and catch NEXT_PUBLIC_/VITE_ secret leaks. 100% browser-local, MIT." />
+  <link rel="canonical" href="https://wei1212wei.github.io/env-secret-redactor/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Local Secret Redactor &amp; .env.example Sanitizer (Zero Uploads)" />
+  <meta property="og:description" content="Strip API keys, tokens, JWTs & DB passwords in browser RAM before sharing logs with AI agents, and generate clean .env.example files with NEXT_PUBLIC_/VITE_ leak detection." />
+  <meta property="og:url" content="https://wei1212wei.github.io/env-secret-redactor/" />
+  <style>
+    :root {
+      --bg:#0b1120; --panel:#0f172a; --border:#1e293b; --ink:#f1f5f9;
+      --muted:#94a3b8; --teal:#14b8a6; --amber:#fbbf24; --danger:#f87171; --ok:#34d399;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:12px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1240px; margin:0 auto; padding:24px 16px 64px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(24px,3.5vw,34px); letter-spacing:-0.02em; }
+    .sub { margin:0 0 18px; color:var(--muted); max-width:860px; font-size:15px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .tab-btn { background:var(--panel); color:var(--muted); border:1px solid var(--border); padding:10px 16px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; }
+    .tab-btn.active { background:#0f766e; color:#f0fdfa; border-color:#14b8a6; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 10px; font-size:15.5px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    textarea {
+      width:100%; background:#020617; color:#e2e8f0; border:1px solid #334155; border-radius:10px;
+      padding:12px; font-size:12.5px; line-height:1.5; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; resize:vertical;
+    }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center; }
+    .btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:8px 13px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn:hover { background:#334155; }
+    .btn-primary { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    .btn-amber { background:#d97706; border-color:#f59e0b; color:#0f172a; }
+    .toggle { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#cbd5e1; cursor:pointer; }
+    .pill { display:inline-block; font-size:11.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:#134e4a; color:#99f6e4; }
+    .pill.warn { background:#7f1d1d; color:#fecaca; }
+    table.audit { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+    table.audit th, table.audit td { padding:7px 8px; border-bottom:1px solid #1e293b; text-align:left; }
+    table.audit code { color:#5eead4; }
+    .crit-box { background:rgba(248,113,113,0.12); border:1px solid #ef4444; color:#fecaca; border-radius:10px; padding:10px 12px; font-size:13px; margin-top:10px; }
+    .toast { font-size:12.5px; color:#5eead4; min-height:18px; margin-top:6px; }
+    .hidden { display:none !important; }
+    .cta-box { background:linear-gradient(135deg,#0f172a 0%,#132a3e 100%); border:1px solid #0f766e; border-radius:14px; padding:18px 20px; margin-top:22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .cta-box h3 { margin:0 0 4px; font-size:16px; color:#5eead4; }
+    .cta-box p { margin:0; font-size:13.5px; color:#cbd5e1; max-width:720px; }
+    footer { margin-top:32px; padding-top:16px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    footer a { color:#94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>LocalFirst Indie Studio · 25 Free Zero-Backend Tools</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 25 Tools</a>
+        <a href="https://wei1212wei.github.io/env-secret-redactor/" class="active">🔐 Secret Redactor</a>
+        <a href="https://wei1212wei.github.io/claude-hooks-builder/">🛡️ Claude Hooks</a>
+        <a href="https://wei1212wei.github.io/agents-md-generator/">🤖 AGENTS.md</a>
+        <a href="https://wei1212wei.github.io/mcp-schema-builder/">🔌 MCP Builder</a>
+        <a href="https://wei1212wei.github.io/repo-to-prompt-local/">📦 Repo2Prompt</a>
+        <a href="https://wei1212wei.github.io/llm-token-cost-calculator/">🔢 LLM Cost</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="badge">100% Browser-Local · Zero Network Requests · Safe for Production Logs &amp; .env</div>
+    <h1>Log &amp; Prompt Secret Redactor + Safe .env.example Generator</h1>
+    <p class="sub">Scrub API keys (Anthropic, OpenAI, Gemini, GitHub, AWS, Stripe, Slack), JWTs, Bearer headers, PEM keys &amp; DB passwords locally before pasting into ChatGPT/Claude/GitHub — or generate commit-safe <code>.env.example</code> files and catch accidental <code>NEXT_PUBLIC_</code> / <code>VITE_</code> secret leaks.</p>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabLogBtn">🔐 1. Redact Logs, cURL &amp; AI Prompts</button>
+      <button type="button" class="tab-btn" id="tabEnvBtn">📄 2. .env → Safe .env.example &amp; Exposure Audit</button>
+    </div>
+
+    <!-- TAB 1: LOG / PROMPT REDACTOR -->
+    <div id="tabLog">
+      <div class="grid">
+        <div class="panel">
+          <h2>Raw Log / Stack Trace / cURL / JSON</h2>
+          <textarea id="rawLogInput" rows="15" spellcheck="false" placeholder="Paste logs, cURL commands, mcp.json, or error dumps here..."></textarea>
+          <div class="actions">
+            <button type="button" class="btn" id="loadSampleLogBtn">🧪 Load Sample Dirty Log</button>
+            <button type="button" class="btn" id="clearLogBtn">🗑️ Clear</button>
+            <label class="toggle"><input type="checkbox" id="includePiiCheck" /> Also mask Emails &amp; IPv4</label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>
+            Clean Safe Output (Consistent Placeholders)
+            <span class="pill" id="redactStatsPill">0 secrets redacted</span>
+          </h2>
+          <textarea id="cleanLogOutput" rows="15" readonly spellcheck="false"></textarea>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copyCleanLogBtn">📋 Copy Safe Output for AI / Issues</button>
+          </div>
+          <div class="toast" id="logToast"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Redaction Audit Log</h2>
+        <div id="auditTableWrap" style="color:var(--muted); font-size:13px;">No secrets detected yet.</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: .ENV SANITIZER -->
+    <div id="tabEnv" class="hidden">
+      <div class="grid">
+        <div class="panel">
+          <h2>Paste Your Local .env File</h2>
+          <textarea id="rawEnvInput" rows="15" spellcheck="false" placeholder="Paste .env contents here (runs 100% in RAM)..."></textarea>
+          <div class="actions">
+            <button type="button" class="btn" id="loadSampleEnvBtn">🧪 Load Sample .env</button>
+            <label class="toggle"><input type="checkbox" id="preserveSafeCheck" checked /> Keep non-secret ports/flags (PORT, NODE_ENV)</label>
+          </div>
+          <div id="envWarningsWrap"></div>
+        </div>
+
+        <div class="panel">
+          <h2>
+            Commit-Safe .env.example
+            <span class="pill" id="envStatsPill">0 keys sanitized</span>
+          </h2>
+          <textarea id="cleanEnvOutput" rows="15" readonly spellcheck="false"></textarea>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copyEnvBtn">📋 Copy .env.example</button>
+            <button type="button" class="btn" id="downloadEnvBtn">⬇️ Download .env.example</button>
+          </div>
+          <div class="toast" id="envToast"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Want the Zero-Dependency CLI Secret Redactor + 50 AI Engineering Prompts?</h3>
+        <p>Grab our <strong>2026 AI Coding Agent Playbook &amp; 50-Prompt Vault</strong> — includes our standalone Node CLI log redactor for CI/terminal pipes, 10 concise (&lt;35-line) stack-specific <code>AGENTS.md</code>/<code>CLAUDE.md</code> templates, and 50 debugging/refactoring prompts (Markdown + PromptSlash JSON) for <strong>$3.75</strong> (25% off $5 with code <code>LAUNCH25</code>).</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener">Get AI Coding Vault ($3.75) →</a>
+        <a class="btn" href="https://weiwave3.gumroad.com/l/dpxrvc" target="_blank" rel="noopener">Free $0+ Starter Pack</a>
+      </div>
+    </div>
+
+    <footer>
+      <div>MIT Open Source · 100% Client-Side · Zero Tracking · <a href="https://github.com/wei1212wei/env-secret-redactor" target="_blank" rel="noopener">GitHub Source</a></div>
+      <div>
+        AI Coding Suite:
+        <a href="https://wei1212wei.github.io/claude-hooks-builder/">Claude Hooks</a> ·
+        <a href="https://wei1212wei.github.io/agents-md-generator/">AGENTS.md</a> ·
+        <a href="https://wei1212wei.github.io/mcp-schema-builder/">MCP Schema</a> ·
+        <a href="https://wei1212wei.github.io/repo-to-prompt-local/">Repo2Prompt</a> ·
+        <a href="https://wei1212wei.github.io/llm-token-cost-calculator/">LLM Cost</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { redactText, sanitizeEnvFile } from './redactor.js';
+
+    const $ = (id) => document.getElementById(id);
+
+    const SAMPLE_LOG = `2026-12-25T08:14:22Z ERROR worker failed calling upstream API
+curl -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQyIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c" https://api.internal.example/v1/jobs
+ANTHROPIC_API_KEY=sk-ant-api03-examplekey1234567890abcdef123456
+Retry with same key: sk-ant-api03-examplekey1234567890abcdef123456
+DATABASE_URL=postgresql://prod_user:Sup3rS3cretP@ss@db.internal:5432/billing
+GITHUB_TOKEN=ghp_1234567890abcdefghijklmnopqrstuvwxyz
+Stripe Webhook Secret: whsec_1234567890abcdef1234567890
+Contact: ops-admin@company.example from 10.24.18.9`;
+
+    const SAMPLE_ENV = `# Server Configuration
+NODE_ENV=production
+PORT=3000
+APP_URL=https://app.my-saas.internal
+
+# Database & Third-Party APIs
+DATABASE_URL="postgresql://admin:MyProdPass99@db.internal:5432/saas"
+OPENAI_API_KEY=sk-proj-1234567890abcdefghijklmnop
+STRIPE_SECRET_KEY=sk_live_51ExampleSecretKeyValue12345
+NEXT_PUBLIC_STRIPE_SECRET_KEY=sk_live_51AccidentalClientLeak12345`;
+
+    function toast(id, msg) {
+      const el = $(id);
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3000);
+    }
+
+    function updateLog() {
+      const res = redactText($('rawLogInput').value, { includePii: $('includePiiCheck').checked });
+      $('cleanLogOutput').value = res.redacted;
+      $('redactStatsPill').textContent = `${res.totalMatches} match${res.totalMatches === 1 ? '' : 'es'} (${res.uniqueSecrets} unique) redacted`;
+      const wrap = $('auditTableWrap');
+      if (res.findings.length === 0) {
+        wrap.innerHTML = '<span style="color:var(--muted);">No secret patterns detected in current input.</span>';
+      } else {
+        wrap.innerHTML = `<table class="audit"><thead><tr><th>Placeholder</th><th>Detected Type</th><th>Masked Preview</th></tr></thead><tbody>` +
+          res.findings.map((f) => `<tr><td><code>${f.placeholder}</code></td><td>${f.label}</td><td><code>${f.preview}</code></td></tr>`).join('') +
+          `</tbody></table>`;
+      }
+    }
+
+    function updateEnv() {
+      const res = sanitizeEnvFile($('rawEnvInput').value, { preserveSafeValues: $('preserveSafeCheck').checked });
+      $('cleanEnvOutput').value = res.envExample;
+      $('envStatsPill').textContent = `${res.sanitizedCount} sanitized · ${res.preservedCount} safe kept`;
+      const warnWrap = $('envWarningsWrap');
+      if (res.warnings.length === 0) {
+        warnWrap.innerHTML = '';
+      } else {
+        warnWrap.innerHTML = res.warnings.map((w) => `<div class="crit-box"><strong>CRITICAL (Line ${w.line}):</strong> ${w.message}</div>`).join('');
+      }
+    }
+
+    $('tabLogBtn').addEventListener('click', () => {
+      $('tabLogBtn').classList.add('active');
+      $('tabEnvBtn').classList.remove('active');
+      $('tabLog').classList.remove('hidden');
+      $('tabEnv').classList.add('hidden');
+    });
+
+    $('tabEnvBtn').addEventListener('click', () => {
+      $('tabEnvBtn').classList.add('active');
+      $('tabLogBtn').classList.remove('active');
+      $('tabEnv').classList.remove('hidden');
+      $('tabLog').classList.add('hidden');
+      if (!$('rawEnvInput').value.trim()) {
+        $('rawEnvInput').value = SAMPLE_ENV;
+      }
+      updateEnv();
+    });
+
+    $('rawLogInput').addEventListener('input', updateLog);
+    $('includePiiCheck').addEventListener('change', updateLog);
+    $('loadSampleLogBtn').addEventListener('click', () => { $('rawLogInput').value = SAMPLE_LOG; updateLog(); });
+    $('clearLogBtn').addEventListener('click', () => { $('rawLogInput').value = ''; updateLog(); });
+    $('copyCleanLogBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('cleanLogOutput').value);
+      toast('logToast', 'Copied redacted output to clipboard!');
+    });
+
+    $('rawEnvInput').addEventListener('input', updateEnv);
+    $('preserveSafeCheck').addEventListener('change', updateEnv);
+    $('loadSampleEnvBtn').addEventListener('click', () => { $('rawEnvInput').value = SAMPLE_ENV; updateEnv(); });
+    $('copyEnvBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('cleanEnvOutput').value);
+      toast('envToast', 'Copied .env.example to clipboard!');
+    });
+    $('downloadEnvBtn').addEventListener('click', () => {
+      const blob = new Blob([$('cleanEnvOutput').value + '\n'], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '.env.example';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('envToast', 'Downloaded .env.example');
+    });
+
+    // Preload clean example so first-time visitors see instant redaction in action
+    $('rawLogInput').value = SAMPLE_LOG;
+    updateLog();
+  </script>
+</body>
+</html>
