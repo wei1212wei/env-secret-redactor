@@ -97,9 +97,9 @@
 <body>
   <div class="topbar">
     <div class="topbar-inner">
-      <strong>LocalFirst Indie Studio · 29 Free Zero-Backend Tools</strong>
+      <strong>LocalFirst Indie Studio · 30 Free Zero-Backend Tools</strong>
       <nav>
-        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 29 Tools</a>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 30 Tools</a>
         <a href="https://wei1212wei.github.io/env-secret-redactor/" class="active">🔐 Secret Redactor</a>
         <a href="https://wei1212wei.github.io/claude-hooks-builder/">🛡️ Claude Hooks</a>
         <a href="https://wei1212wei.github.io/ai-skill-builder/">🧩 SKILL.md</a>
@@ -111,7 +111,7 @@
   </div>
 
   <div class="wrap">
-    <div class="badge">100% Browser-Local · Zero Network Requests · Safe for Production Logs &amp; .env</div>
+    <div class="badge">100% Browser-Local · Zero Network Requests · Safe for Production Logs &amp; .env</div><a href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener" style="display:inline-block;background:rgba(251,191,36,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.45);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;text-decoration:none;margin-left:8px;margin-bottom:10px;">⚡ CLI Secret Redactor + 50 Prompts ($3.75 w/ LAUNCH25) →</a>
     <h1>Log &amp; Prompt Secret Redactor + Safe .env.example Generator</h1>
     <p class="sub">Scrub API keys (Anthropic, OpenAI, Gemini, GitHub, AWS, Stripe, Slack), JWTs, Bearer headers, PEM keys &amp; DB passwords locally before pasting into ChatGPT/Claude/GitHub — or generate commit-safe <code>.env.example</code> files and catch accidental <code>NEXT_PUBLIC_</code> / <code>VITE_</code> secret leaks.</p>
 
@@ -294,7 +294,7 @@ NEXT_PUBLIC_STRIPE_SECRET_KEY=${DEMO.stripeLeak}`;
     $('clearLogBtn').addEventListener('click', () => { $('rawLogInput').value = ''; updateLog(); });
     $('copyCleanLogBtn').addEventListener('click', async () => {
       await navigator.clipboard.writeText($('cleanLogOutput').value);
-      toast('logToast', 'Copied redacted output to clipboard!');
+      $('logToast').innerHTML = '✓ Copied safe redacted output! Want the zero-dep Node CLI redactor + 50 prompts + 10 AGENTS.md rules? <a href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;">AI Coding Vault ($3.75 w/ LAUNCH25) →</a>';
     });
 
     $('rawEnvInput').addEventListener('input', updateEnv);
@@ -314,7 +314,7 @@ NEXT_PUBLIC_STRIPE_SECRET_KEY=${DEMO.stripeLeak}`;
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('envToast', 'Downloaded .env.example');
+      $('envToast').innerHTML = '✓ Downloaded .env.example! Automate pre-commit secret blocking or grab our CLI redactor + 50-Prompt Vault: <a href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;">$3.75 w/ LAUNCH25 →</a>';
     });
 
     // Preload clean example so first-time visitors see instant redaction in action
